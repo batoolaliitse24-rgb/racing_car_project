@@ -1,0 +1,47 @@
+name: Build browser entry point
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-entry:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Materialize index.html
+        run: |
+          python3 - <<'PYCODE'
+          from pathlib import Path
+          lt = chr(60)
+          index = (
+              lt + '!DOCTYPE html>' + '\n' +
+              lt + 'html lang="ar" dir="rtl">' + '\n' +
+              lt + 'head>' + '\n' +
+              '    ' + lt + 'meta charset="UTF-8">' + '\n' +
+              '    ' + lt + 'meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">' + '\n' +
+              '    ' + lt + 'title>سباق السيارات المحترف - الإصدار المطور Pro MAX+' + lt + '/title>' + '\n' +
+              '    ' + lt + 'link rel="stylesheet" href="styles.css">' + '\n' +
+              lt + '/head>' + '\n' +
+              lt + 'body>' + '\n' +
+              '    ' + lt + 'div id="game-root">' + lt + '/div>' + '\n' +
+              '    ' + lt + 'script src="game-ui.js">' + lt + '/script>' + '\n' +
+              '    ' + lt + 'script src="game-audio.js">' + lt + '/script>' + '\n' +
+              '    ' + lt + 'script src="game-config.js">' + lt + '/script>' + '\n' +
+              '    ' + lt + 'script src="game-systems.js">' + lt + '/script>' + '\n' +
+              '    ' + lt + 'script src="game-loop.js">' + lt + '/script>' + '\n' +
+              lt + '/body>' + '\n' +
+              lt + '/html>' + '\n'
+          )
+          Path('index.html').write_text(index, encoding='utf-8')
+          PYCODE
+      - name: Commit entry point
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html
+          git diff --cached --quiet || git commit -m "Build browser entry point"
+          git push origin HEAD:main
